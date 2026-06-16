@@ -30,7 +30,7 @@ NAME     = "CoreS3 Arcade"
 CATEGORY = "cores3"
 AUTHOR   = "lshaf"
 GITHUB   = ""
-COVER    = "cover.png"          # optional image at repo root; "null" if absent
+COVER    = "assets/menu-preview.jpg"   # listing cover image; "null" if missing
 DESCRIPTION = (
     "A pocket arcade for the M5Stack CoreS3 — 14 single-player and 19 "
     "multiplayer games using the touchscreen, IMU, microphone and speaker.\n"
@@ -82,7 +82,9 @@ def request(method: str, url: str, *, token: str, body: bytes | None = None,
         return exc.code, exc.read()
 
 
-def build_multipart(fields: dict[str, str], file_field: str, file_path: Path) -> tuple[bytes, str]:
+def build_multipart(fields: dict[str, str],
+                    files: list[tuple[str, Path, str]]) -> tuple[bytes, str]:
+    """fields: plain text form parts. files: (field, path, content_type) parts."""
     boundary = "----PyBoundary" + secrets.token_hex(8)
     parts: list[bytes] = []
     for name, value in fields.items():
@@ -90,12 +92,13 @@ def build_multipart(fields: dict[str, str], file_field: str, file_path: Path) ->
         parts.append(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode())
         parts.append(value.encode("utf-8"))
         parts.append(b"\r\n")
-    parts.append(f"--{boundary}\r\n".encode())
-    parts.append(f'Content-Disposition: form-data; name="{file_field}"; '
-                 f'filename="{file_path.name}"\r\n'.encode())
-    parts.append(b"Content-Type: application/octet-stream\r\n\r\n")
-    parts.append(file_path.read_bytes())
-    parts.append(b"\r\n")
+    for field, path, ctype in files:
+        parts.append(f"--{boundary}\r\n".encode())
+        parts.append(f'Content-Disposition: form-data; name="{field}"; '
+                     f'filename="{path.name}"\r\n'.encode())
+        parts.append(f"Content-Type: {ctype}\r\n\r\n".encode())
+        parts.append(path.read_bytes())
+        parts.append(b"\r\n")
     parts.append(f"--{boundary}--\r\n".encode())
     return b"".join(parts), f"multipart/form-data; boundary={boundary}"
 
@@ -129,16 +132,26 @@ def cmd_upload(a) -> int:
               f"(no FIRMWARE_VERSION baked in) — uploading anyway")
 
     print(f"pre-flight ok: {bin_path.name} {bin_path.stat().st_size} bytes, version '{version}'")
+
+    fields = {
+        "name": NAME, "description": DESCRIPTION, "category": CATEGORY,
+        "author": AUTHOR, "version": version, "github": GITHUB,
+    }
+    files = [("firmware", bin_path, "application/octet-stream")]
+    cover_path = repo_root() / COVER
+    if cover_path.is_file():
+        files.append(("cover", cover_path, "image/jpeg"))
+        print(f"cover: {cover_path.relative_to(repo_root())} {cover_path.stat().st_size} bytes")
+    else:
+        fields["cover"] = "null"
+        print(f"cover: none ({COVER} missing) -> 'null'")
+
     if a.dry_run:
         print("--dry-run: not uploading")
         return 0
 
     token = auth_token()
-    fields = {
-        "name": NAME, "description": DESCRIPTION, "category": CATEGORY,
-        "author": AUTHOR, "version": version, "github": GITHUB, "cover": "null",
-    }
-    body, ctype = build_multipart(fields, "firmware", bin_path)
+    body, ctype = build_multipart(fields, files)
     print(f"\n-> POST {NAME} v{version}")
     status, resp = request("POST", API_URL, token=token, body=body, content_type=ctype)
     _print(status, resp)
