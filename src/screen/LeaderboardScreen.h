@@ -172,15 +172,20 @@ private:
     Ui::textLeft(M5.Display, "< BACK", 8, HEADER_H + SUB / 2, COL_ACCENT, COL_BG, 1);
     Ui::textRight(M5.Display, g->title(), SCREEN_W - 8, HEADER_H + SUB / 2, COL_TEXT, COL_BG, 1);
 
-    M5.Display.drawFastVLine(SCREEN_W / 2, DHDR_Y - 6, SCREEN_H - DHDR_Y - 16, COL_CARD);
-    drawColumn(Mode::Single, 0,            "SINGLE", COL_ACCENT,  g->title());
-    drawColumn(Mode::Multi,  SCREEN_W / 2, "MULTI",  COL_ACCENT2, g->title());
-    Ui::textCentered(M5.Display, "Multi shows each player (P1 / P2)",
-                     SCREEN_W / 2, 226, COL_TEXT_DIM, COL_BG, 1);
+    if (Games::hasMode(Mode::Multi, g->title())) {        // both modes -> two columns
+      M5.Display.drawFastVLine(SCREEN_W / 2, DHDR_Y - 6, SCREEN_H - DHDR_Y - 16, COL_CARD);
+      drawColumn(Mode::Single, 0,            SCREEN_W / 2, "SINGLE", COL_ACCENT,  g->title());
+      drawColumn(Mode::Multi,  SCREEN_W / 2, SCREEN_W / 2, "MULTI",  COL_ACCENT2, g->title());
+      Ui::textCentered(M5.Display, "Multi shows each player (P1 / P2)",
+                       SCREEN_W / 2, 226, COL_TEXT_DIM, COL_BG, 1);
+    } else {                                              // single-only -> one full-width column
+      drawColumn(Mode::Single, 0, SCREEN_W, "TOP SCORES", COL_ACCENT, g->title());
+      Ui::textCentered(M5.Display, "single-player game",
+                       SCREEN_W / 2, 226, COL_TEXT_DIM, COL_BG, 1);
+    }
   }
 
-  void drawColumn(Mode m, int x0, const char* hdr, uint16_t hc, const char* game) {
-    const int colW = SCREEN_W / 2;
+  void drawColumn(Mode m, int x0, int colW, const char* hdr, uint16_t hc, const char* game) {
     Ui::textCentered(M5.Display, hdr, x0 + colW / 2, DHDR_Y, hc, COL_BG, 2);
 
     ScoreEntry s[ScoreBoard::TOP];
@@ -189,16 +194,18 @@ private:
       Ui::textCentered(M5.Display, "no scores", x0 + colW / 2, DROW0 + 20, COL_TEXT_DIM, COL_BG, 1);
       return;
     }
+    int inner = colW > 220 ? 220 : colW;                  // keep rank/value tight even full-width
+    int ix    = x0 + (colW - inner) / 2;
     for (int i = 0; i < n; i++) {
       int y = DROW0 + i * DSTRIDE;
       char rank[6];
       snprintf(rank, sizeof(rank), "%d.", i + 1);
-      Ui::textLeft(M5.Display, rank, x0 + 14, y, i == 0 ? COL_TEXT : COL_TEXT_DIM, COL_BG, 1);
+      Ui::textLeft(M5.Display, rank, ix + 14, y, i == 0 ? COL_TEXT : COL_TEXT_DIM, COL_BG, 1);
 
       char val[16];
       if (m == Mode::Single) snprintf(val, sizeof(val), "%d", s[i].total());
       else                   snprintf(val, sizeof(val), "%d / %d", s[i].s1, s[i].s2);
-      Ui::textRight(M5.Display, val, x0 + colW - 14, y, hc, COL_BG, 1);
+      Ui::textRight(M5.Display, val, ix + inner - 14, y, hc, COL_BG, 1);
     }
   }
 };
