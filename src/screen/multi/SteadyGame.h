@@ -1,22 +1,22 @@
 #pragma once
 #include <M5Unified.h>
-#include <cmath>
+#include <esp_random.h>
 #include "helper/Theme.h"
 #include "helper/Sound.h"
 #include "core/Game.h"
 
-// Steady Hand (multiplayer base). Hold the CoreS3 perfectly still — the bubble
-// drifts when you tilt; keep it inside the ring. Score = frames spent on target
-// over 15s. Short session, so it plays in both modes. The single variant just
-// sets the single attribute.
+// Steady Hand (multiplayer base). A green bar slides back and forth on its own
+// (with sudden direction changes); tilt the CoreS3 to steer the blue strip and
+// keep it inside the green. Score ticks up for every moment you stay on it over
+// 20s. Short session, so it plays in both modes; the single variant sets single.
 class SteadyGame : public Game {
 public:
   const char* title() const override { return "Steady Hand"; }
 
   void drawIcon(LovyanGFX& g, int cx, int cy, int r, uint16_t color) const override {
-    g.drawCircle(cx, cy, r, color);
-    g.drawCircle(cx, cy, r / 2, COL_TEXT_DIM);
-    g.fillCircle(cx, cy, 3, COL_GOOD);
+    g.drawRoundRect(cx - r, cy - 5, 2 * r, 10, 3, color);
+    g.fillRect(cx - 5, cy - 5, 14, 10, COL_GOOD);          // green bar
+    g.fillRect(cx - 2, cy - 8, 4, 16, COL_ACCENT);         // blue strip inside it
   }
 
 protected:
@@ -27,41 +27,57 @@ protected:
       delayUpdate(1300);
       return 0;
     }
-    const uint32_t DURATION = 15000;
-    const int CX = SCREEN_W / 2, CY = 132, TR = 46;
-    float bx = 0, by = 0;
-    int score = 0, obx = CX, oby = CY;
+    const uint32_t DURATION = 20000;
+    const int TX = 18, TW = SCREEN_W - 36, TY = 128, TH = 26;
+    const int BANDY = TY - 16, BANDH = 58, GW = 52;
+
+    M5Canvas band(&M5.Display);
+    band.setPsram(true);
+    bool haveBand = band.createSprite(SCREEN_W, BANDH);
+
+    float gx = TX + (TW - GW) / 2.0f, gv = (esp_random() % 2 ? 3.2f : -3.2f);
+    float bx = TX + TW / 2.0f, axf = 0;
+    int score = 0;
 
     M5.Display.fillScreen(COL_BG);
     drawScore(score);
     drawTimeBar(1.0f, accent);
-    Ui::textCentered(M5.Display, "keep the bubble centred", SCREEN_W / 2, 42, COL_TEXT_DIM, COL_BG, 1);
+    Ui::textCentered(M5.Display, "tilt to keep the strip in the green", SCREEN_W / 2, 70, COL_TEXT_DIM, COL_BG, 1);
 
-    uint32_t start = millis(), lastUi = 0;
+    uint32_t start = millis(), lastUi = 0, lastDir = millis();
     for (;;) {
       M5.update();
       M5.Imu.update();
       uint32_t el = millis() - start;
       if (el >= DURATION) break;
 
+      gx += gv;                                            // the green bar drifts on its own
+      if (gx < TX)            { gx = TX;            gv = -gv; }
+      if (gx + GW > TX + TW)  { gx = TX + TW - GW;  gv = -gv; }
+      if (millis() - lastDir > 850) {                      // sudden change to keep you chasing
+        lastDir = millis();
+        gv = (gv > 0 ? -1.0f : 1.0f) * (2.6f + (esp_random() % 22) / 10.0f);
+      }
+
       float ax = 0, ay = 0, az = 0;
       M5.Imu.getAccel(&ax, &ay, &az);
-      bx += -ax * 6.0f; by += ay * 6.0f;          // tilt pushes the bubble out
-      bx *= 0.88f; by *= 0.88f;                    // and it eases back to centre
-      if (bx < -92) bx = -92; if (bx > 92) bx = 92;
-      if (by < -70) by = -70; if (by > 70) by = 70;
+      axf = axf * 0.8f + ax * 0.2f;
+      bx += -axf * 28.0f;                                  // tilt steers the strip
+      if (bx < TX + 3) bx = TX + 3;
+      if (bx > TX + TW - 3) bx = TX + TW - 3;
 
-      int px = CX + (int)bx, py = CY + (int)by;
-      bool on = sqrtf(bx * bx + by * by) < TR - 8;
+      bool on = bx >= gx && bx <= gx + GW;
       if (on) score++;
 
-      M5.Display.fillCircle(obx, oby, 9, COL_BG);   // erase, redraw ring, draw bubble
-      M5.Display.drawCircle(CX, CY, TR, on ? COL_GOOD : COL_CARD);
-      M5.Display.fillCircle(px, py, 8, on ? COL_GOOD : accent);
-      obx = px; oby = py;
-
+      if (haveBand) {
+        band.fillScreen(COL_BG);
+        band.fillRoundRect(TX, TY - BANDY, TW, TH, 6, COL_CARD);
+        band.fillRoundRect((int)gx, TY - BANDY, GW, TH, 6, COL_GOOD);
+        band.fillRect((int)bx - 3, TY - BANDY - 8, 6, TH + 16, on ? COL_TEXT : COL_ACCENT);
+        band.pushSprite(0, BANDY);
+      }
       if (millis() - lastUi > 120) { drawScore(score); drawTimeBar(1.0f - (float)el / DURATION, accent); lastUi = millis(); }
-      delay(12);
+      delay(10);
     }
     return score;
   }
@@ -69,7 +85,7 @@ protected:
 private:
   void drawScore(int s) {
     M5.Display.fillRect(0, 9, 170, 24, COL_BG);
-    char b[24]; snprintf(b, sizeof(b), "STEADY  %d", s);
+    char b[24]; snprintf(b, sizeof(b), "SCORE  %d", s);
     Ui::textLeft(M5.Display, b, 10, 21, COL_TEXT, COL_BG, 2);
   }
   void drawTimeBar(float f, uint16_t c) {
