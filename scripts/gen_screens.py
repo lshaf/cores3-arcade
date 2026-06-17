@@ -302,6 +302,120 @@ def screen_speedtap():
     r.save("screen-speedtap")
 
 
+def screen_stack():
+    r = R()
+    BH = 14                                            # shorter blocks
+    PAL = [(90, 220, 120), (240, 200, 70), (255, 165, 70), (80, 200, 255), (150, 120, 240)]
+    r.text("FLOORS  9", 10, 16, TEXT, 2, "l")
+    placed = [(92, 180), (104, 194), (116, 208), (128, 222)]   # only last 4, top -> bottom
+    offs   = [6, -4, 3, 0]                                       # imperfect stacking
+    for i, (w, y) in enumerate(placed):
+        r.rect((W - w) // 2 + offs[i], y, w, BH - 2, PAL[i])
+    r.rect((W - 92) // 2 + 58, 166, 92, BH - 2, PAL[4])         # moving block on top, overhang right
+    r.save("screen-stack")
+
+
+def screen_tetris():
+    r = R()
+    ROWS, COLS, CELL = 20, 10, 11
+    BX, BY = (W - COLS * CELL) // 2, 10                  # centred well
+    PAL = [(80, 200, 255), (240, 210, 70), (170, 110, 235), (90, 220, 120),
+           (233, 100, 80), (80, 150, 255), (240, 165, 70)]   # I O T S Z J L
+    r.rect(BX - 2, BY - 2, COLS * CELL + 4, ROWS * CELL + 4, HEADER)
+
+    board = [[0] * COLS for _ in range(ROWS)]
+    heap = {19: [6, 6, 3, 3, 3, 0, 4, 4, 1, 1],
+            18: [6, 0, 3, 5, 0, 0, 4, 0, 1, 0],
+            17: [0, 0, 0, 5, 5, 0, 2, 2, 1, 0],
+            16: [0, 0, 0, 0, 5, 0, 0, 2, 0, 0]}
+    for rr, row in heap.items():
+        board[rr] = row
+    for rr in range(ROWS):
+        for c in range(COLS):
+            if board[rr][c]:
+                r.rect(BX + c * CELL, BY + rr * CELL, CELL - 1, CELL - 1, PAL[board[rr][c] - 1])
+
+    for rr, cc in [(0, 2), (1, 0), (1, 1), (1, 2)]:     # falling L piece near the top
+        r.rect(BX + (4 + cc) * CELL, BY + (2 + rr) * CELL, CELL - 1, CELL - 1, PAL[6])
+
+    lx, rx = 8, BX + COLS * CELL + 8                     # info in the two side margins
+    r.text("SCORE", lx, 28, TEXT_DIM, 1, "l")
+    r.text("3400", lx, 48, TEXT, 2, "l")
+    r.text("LINES", lx, 82, TEXT_DIM, 1, "l")
+    r.text("12", lx, 102, ACCENT, 2, "l")
+    r.text("NEXT", rx, 28, TEXT_DIM, 1, "l")
+    for rr, cc in [(0, 1), (1, 0), (1, 1), (1, 2)]:     # next: T piece
+        r.rect(rx + cc * 10, 44 + rr * 10, 9, 9, PAL[2])
+    r.text("sides move", rx, 192, TEXT_DIM, 1, "l")
+    r.text("mid rotate", rx, 208, TEXT_DIM, 1, "l")
+    r.text("swipe drop", rx, 224, TEXT_DIM, 1, "l")
+    r.save("screen-tetris")
+
+
+def screen_stroop():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.6, 6, ACCENT)
+    r.text("SCORE  5", 10, 21, TEXT, 2, "l")
+    r.text("tap the INK colour", W / 2, 44, TEXT_DIM, 1)
+    COLS = [(240, 90, 90), (90, 220, 120), (80, 150, 255), (240, 210, 70)]
+    r.text("BLUE", W / 2, 116, COLS[0], 5)              # word BLUE printed in RED ink
+    BW, BH, GAP, BY = 68, 50, 8, 176
+    X0 = (W - (4 * BW + 3 * GAP)) // 2
+    for i, c in enumerate(COLS):
+        r.rrect(X0 + i * (BW + GAP), BY, BW, BH, 8, fill=c)
+    r.save("screen-stroop")
+
+
+def screen_stopbar():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.55, 6, ACCENT)
+    r.text("SCORE  6", 10, 21, TEXT, 2, "l")
+    r.text("TAP in the green", W / 2, 70, TEXT_DIM, 1)
+    TX, TW, TY, TH = 20, W - 40, 132, 20
+    r.rrect(TX, TY, TW, TH, 6, fill=CARD)
+    r.rrect(176, TY, 38, TH, 6, fill=GOOD)              # green zone
+    r.rect(150 - 2, TY - 8, 5, TH + 16, ACCENT)         # marker
+    r.save("screen-stopbar")
+
+
+def screen_rhythm():
+    r = R()
+    r.text("SCORE  18", 10, 21, TEXT, 2, "l")
+    r.text("TAP to the beat", W / 2, 44, TEXT_DIM, 1)
+    CX, CY = W // 2, 132
+    r.d.ellipse([Sc(CX - 58), Sc(CY - 58), Sc(CX + 58), Sc(CY + 58)],
+                outline=CARD, width=Sc(2))
+    r.circle(CX, CY, 42, ACCENT)
+    r.text("PERFECT", W / 2, 210, GOOD, 2)
+    r.save("screen-rhythm")
+
+
+def screen_breakout():
+    r = R()
+    BCOLS, BROWS, BW, BH, BTOP = 8, 4, W // 8, 16, 36
+    PAL = [(233, 100, 80), (240, 165, 70), (240, 210, 70), (90, 220, 120)]
+    r.text("SCORE  23", 10, 13, TEXT, 2, "l")
+    broken = {(0, 3), (0, 4), (1, 3), (1, 4), (2, 0), (3, 7)}
+    for row in range(BROWS):
+        for c in range(BCOLS):
+            if (row, c) in broken:
+                continue
+            r.rect(c * BW + 1, BTOP + row * BH + 1, BW - 2, BH - 2, PAL[row % 4])
+    r.rrect(150, 224, 58, 8, 3, fill=ACCENT)            # paddle
+    r.circle(176, 150, 4, TEXT)                         # ball
+    r.save("screen-breakout")
+
+
+def screen_climber():
+    r = R()
+    PLW, PLH = 58, 10
+    r.text("HEIGHT  37", 10, 13, TEXT, 2, "l")
+    for x, y in [(40, 212), (185, 172), (92, 132), (224, 92), (120, 52), (28, 30)]:
+        r.rrect(x, y, PLW, PLH, 3, fill=GOOD)
+    r.rrect(96, 132 - 18, 22, 18, 4, fill=ACCENT)       # hero on a platform
+    r.save("screen-climber")
+
+
 def screen_duel():
     r = R()
     divX = 190
@@ -318,4 +432,11 @@ if __name__ == "__main__":
     screen_leaderboard()
     screen_maze()
     screen_speedtap()
+    screen_stack()
+    screen_tetris()
+    screen_breakout()
+    screen_climber()
+    screen_stroop()
+    screen_rhythm()
+    screen_stopbar()
     screen_duel()

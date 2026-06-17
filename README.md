@@ -1,7 +1,7 @@
 # 🎮 CoreS3 Arcade
 
 A pocket arcade firmware for the **M5Stack CoreS3** — a touchscreen mini-console
-with **22 games** that use the screen, the motion sensor, and the microphone.
+with **30 games** that use the screen, the motion sensor, and the microphone.
 Single-player high-score chasing and two-player pass-and-play or split-screen
 duels, all on one device.
 
@@ -21,16 +21,24 @@ Built with [PlatformIO](https://platformio.org/) (pioarduino fork) on
 | ![Game selection](assets/screen-games.png) | ![Speed Tap gameplay](assets/screen-speedtap.png) |
 | **Maze** — tilt to roll | **Tap War** — split-screen duel |
 | ![Maze](assets/screen-maze.png) | ![Tap War duel](assets/screen-duel.png) |
-| **Leaderboard** | **Settings** |
-| ![Leaderboard](assets/screen-leaderboard.png) | ![Settings](assets/screen-settings.png) |
+| **Stack** — time the drop | **Tetris** — centred well |
+| ![Stack](assets/screen-stack.png) | ![Tetris](assets/screen-tetris.png) |
+| **Breakout** — tilt the paddle | **Tilt Climber** — tilt to steer |
+| ![Breakout](assets/screen-breakout.png) | ![Tilt Climber](assets/screen-climber.png) |
+| **Stroop** — tap the INK colour | **Rhythm Tap** — tap to the beat |
+| ![Stroop](assets/screen-stroop.png) | ![Rhythm Tap](assets/screen-rhythm.png) |
+| **Stop the Bar** — stop in the green | **Leaderboard** |
+| ![Stop the Bar](assets/screen-stopbar.png) | ![Leaderboard](assets/screen-leaderboard.png) |
+| **Settings** | |
+| ![Settings](assets/screen-settings.png) | |
 
 ---
 
 ## Features
 
 - **Touch home menu** — a 2×2 grid: Single, Multi, Leaderboard, Settings.
-- **Two modes per game** — solo for score, or pass-and-play for two players
-  (scores compared head-to-head).
+- **Two modes** — most games play solo for score or pass-and-play for two
+  (scores compared head-to-head); a few are single- or multiplayer-only.
 - **Split-screen duels** — both players on one screen at once, each with text
   rotated to face them.
 - **Per-game leaderboards** — top-5 for Single and Multi, persisted to LittleFS
@@ -42,20 +50,26 @@ Built with [PlatformIO](https://platformio.org/) (pioarduino fork) on
 
 ## Games
 
-**Touch & swipe** — Speed Tap · Memory · Math Blitz · Reaction · Snake · Dodge ·
-2048 · Flappy
+Which modes a game offers follows one rule: **split-screen → multiplayer only;
+short timed sessions → both modes (hand the device over); long / endless games →
+single only** (waiting out a long run is no fun in pass-and-play).
 
-**Motion (IMU)** — Tilt · Pong · Maze · Shake · Spin
+**Both modes** *(short, timed)*
 
-**Microphone (blow / shout)** — Blow Plane · Shout · Balloon · Long Breath
+- **Tap & timing** — Speed Tap · Memory · Math Blitz · Reaction · Swipe Rush ·
+  Stroop · Stop the Bar · Rhythm Tap
+- **Motion (IMU)** — Tilt · Shake · Spin · Pong
+- **Microphone** — Blow Plane · Shout · Balloon · Long Breath
 
-**Split-screen duels** *(two players, multiplayer only)* — Tap War ·
-Reaction Duel · Catch Duel · Bomb Pass
+**Single only** *(long / endless, leaderboard kept)* — Snake · Dodge · Flappy ·
+Maze · Stack · Breakout · Tilt Climber · 2048 · Tetris · plus Shake Dice
+*(a toy — no leaderboard)*
 
-**Single-only toy** — Shake Dice *(roll 3d6; no leaderboard)*
+**Multiplayer only** *(split-screen duels)* — Tap War · Reaction Duel ·
+Catch Duel · Bomb Pass
 
-> 18 games in Single mode, 21 in Multi (the 4 duels are multiplayer-only; Shake
-> Dice is single-only; the other 17 play in both modes).
+> 26 games in Single mode, 20 in Multi: 16 play in both modes; 9 endless games
+> (plus the Shake Dice toy) are single-only; the 4 duels are multiplayer-only.
 
 ## Hardware
 
