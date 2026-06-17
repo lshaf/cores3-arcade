@@ -419,11 +419,13 @@ def screen_climber():
 def screen_steady():
     r = R()
     r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.6, 6, ACCENT)
-    r.text("STEADY  743", 10, 21, TEXT, 2, "l")
-    r.text("keep the bubble centred", W / 2, 42, TEXT_DIM, 1)
-    CX, CY, TR = W // 2, 132, 46
-    r.d.ellipse([Sc(CX - TR), Sc(CY - TR), Sc(CX + TR), Sc(CY + TR)], outline=GOOD, width=Sc(2))
-    r.circle(CX + 9, CY - 6, 8, GOOD)
+    r.text("SCORE  512", 10, 21, TEXT, 2, "l")
+    r.text("tilt to keep the strip in the green", W / 2, 70, TEXT_DIM, 1)
+    TX, TW, TY, TH, GW = 18, W - 36, 128, 26, 52
+    r.rrect(TX, TY, TW, TH, 6, fill=CARD)               # track
+    gx = 150
+    r.rrect(gx, TY, GW, TH, 6, fill=GOOD)               # green bar
+    r.rect(gx + 24 - 3, TY - 8, 6, TH + 16, TEXT)       # blue strip (on target -> bright)
     r.save("screen-steady")
 
 
@@ -517,14 +519,128 @@ def screen_territory():
     r.save("screen-territory")
 
 
-def screen_airhockey():
+def screen_tiltcatch():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.6, 6, ACCENT)
+    r.text("SCORE  14", 10, 21, TEXT, 2, "l")
+    for x, y, t in [(80, 70, 0), (210, 120, 0), (150, 40, 1)]:
+        r.circle(x, y, 9, GOOD if t == 0 else BAD)
+        if t == 1:
+            r.rect(x - 1, y - 12, 2, 4, WARN)
+    BW, BY, bx = 58, 206, 130
+    r.rrect(bx, BY, BW, 12, 4, fill=ACCENT)
+    r.rect(bx, BY - 5, 4, 5, ACCENT); r.rect(bx + BW - 4, BY - 5, 4, 5, ACCENT)
+    r.save("screen-tiltcatch")
+
+
+def screen_higherlower():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.7, 6, ACCENT)
+    r.text("SCORE  7", 10, 21, TEXT, 2, "l")
+    r.text("42", W / 2, 104, TEXT, 7)
+    BY, BH, GAP = 176, 52, 12
+    BW = (W - 3 * GAP) // 2
+    r.rrect(GAP, BY, BW, BH, 10, fill=CARD); r.text("HIGHER", GAP + BW // 2, BY + BH // 2, GOOD, 2)
+    r.rrect(2 * GAP + BW, BY, BW, BH, 10, fill=CARD); r.text("LOWER", 2 * GAP + BW + BW // 2, BY + BH // 2, BAD, 2)
+    r.save("screen-higherlower")
+
+
+def screen_gonogo():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.55, 6, ACCENT)
+    r.text("SCORE  9", 10, 21, TEXT, 2, "l")
+    r.text("tap GREEN, skip RED", W / 2, 30, TEXT_DIM, 1)
+    tx, ty, rr = 180, 142, 30
+    r.circle(tx, ty, rr, GOOD); r.circle(tx, ty, rr - 7, BG); r.circle(tx, ty, rr - 13, GOOD)
+    r.save("screen-gonogo")
+
+
+def screen_planeshooter():
+    r = R()
+    PY, PHW = 210, 13
+    r.text("SCORE  18", 10, 13, TEXT, 2, "l")
+    for i in range(3):
+        r.circle(W - 16 - i * 18, 12, 5, BAD)
+    for x, y in [(90, 70), (210, 108), (150, 44)]:
+        r.circle(x, y, 13, BAD); r.circle(x, y, 7, WARN)
+    for x, y in [(120, 150), (120, 118)]:
+        r.rect(x - 1, y - 5, 3, 9, ACCENT)
+    r.tri([(120, PY - 16), (120 - PHW, PY + 6), (120 + PHW, PY + 6)], ACCENT)
+    r.save("screen-planeshooter")
+
+
+def screen_memorymatch():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.6, 6, ACCENT)
+    r.text("BOARDS  2", 10, 21, TEXT, 2, "l")
+    COLS, CW, CH, GAP = 4, 66, 40, 8
+    GX, GY = (W - (COLS * CW + (COLS - 1) * GAP)) // 2, 42
+    PAL = [(240, 90, 90), (90, 220, 120), (80, 150, 255), (240, 210, 70),
+           (170, 110, 235), (80, 210, 210), (240, 150, 70), (230, 110, 170)]
+    up = {3: 2, 9: 2, 6: 0}
+    matched = {0, 5}
+    for i in range(16):
+        if i in matched:
+            continue
+        x, y = GX + (i % 4) * (CW + GAP), GY + (i // 4) * (CH + GAP)
+        if i in up:
+            r.rrect(x, y, CW, CH, 8, fill=PAL[up[i]])
+        else:
+            r.rrect(x, y, CW, CH, 8, fill=CARD); r.text("?", x + CW // 2, y + CH // 2, TEXT_DIM, 3)
+    r.save("screen-memorymatch")
+
+
+def screen_lightsout():
+    r = R()
+    N, CELL, GAP = 5, 40, 6
+    BX, BY = (W - (N * CELL + (N - 1) * GAP)) // 2, 40
+    r.text("BOARDS  4", 10, 17, TEXT, 2, "l")
+    r.text("TAPS 9", W - 10, 17, ACCENT, 2, "r")
+    lit = {(0, 1), (1, 1), (1, 2), (2, 2), (2, 3), (3, 0), (4, 4)}
+    for rr in range(N):
+        for c in range(N):
+            r.rrect(BX + c * (CELL + GAP), BY + rr * (CELL + GAP), CELL, CELL, 8,
+                    fill=ACCENT if (rr, c) in lit else CARD)
+    r.save("screen-lightsout")
+
+
+def screen_match3():
+    r = R()
+    N, CELL, GAP = 6, 30, 2
+    BX, BY = (W - N * (CELL + GAP)) // 2, 42
+    PAL = [(240, 90, 90), (90, 220, 120), (80, 150, 255), (240, 210, 70), (170, 110, 235)]
+    r.text("SCORE  240", 10, 17, TEXT, 2, "l")
+    r.text("SWAPS 18", W - 10, 17, ACCENT, 2, "r")
+    for rr in range(N):
+        for c in range(N):
+            v = (rr * 2 + c * 3 + rr // 2) % 5
+            r.rrect(BX + c * (CELL + GAP), BY + rr * (CELL + GAP), CELL, CELL, 5, fill=PAL[v])
+    r.save("screen-match3")
+
+
+def screen_oddduel():
     r = R()
     MID = _split(r)
-    r.rect(0, H // 2 - 34, 4, 68, ACCENT); r.rect(W - 4, H // 2 - 34, 4, 68, ACCENT2)
-    r.text_rot("4", 19, 40, ACCENT, 2, 90); r.text_rot("3", W - 19, 40, ACCENT2, 2, -90)
-    r.circle(46, 150, 19, ACCENT); r.circle(W - 70, 110, 19, ACCENT2)
-    r.circle(190, 128, 7, TEXT)
-    r.save("screen-airhockey")
+    COLS, TW, TH, GAP, GY = 2, 56, 56, 8, 28
+    gw = COLS * TW + (COLS - 1) * GAP
+    gx1, gx2 = (MID - gw) // 2, MID + (MID - gw) // 2
+    base1, odd1, base2, odd2 = (90, 140, 200), (90, 180, 200), (200, 140, 90), (200, 180, 90)
+    for i in range(6):
+        x, y = gx1 + (i % COLS) * (TW + GAP), GY + (i // COLS) * (TH + GAP)
+        r.rrect(x, y, TW, TH, 8, fill=odd1 if i == 4 else base1)
+        r.rrect(gx2 + (i % COLS) * (TW + GAP), y, TW, TH, 8, fill=odd2 if i == 1 else base2)
+    r.text_rot("4", 10, H // 2, ACCENT, 2, 90); r.text_rot("5", W - 10, H // 2, ACCENT2, 2, -90)
+    r.save("screen-oddduel")
+
+
+def screen_colorcall():
+    r = R()
+    MID = _split(r)
+    r.text_rot("3", 13, 40, ACCENT, 2, 90); r.text_rot("2", W - 13, 40, ACCENT2, 2, -90)
+    green = (90, 220, 120)
+    r.text_rot("GREEN", MID // 2, H // 2, green, 3, 90)
+    r.text_rot("GREEN", MID + MID // 2, H // 2, green, 3, -90)
+    r.save("screen-colorcall")
 
 
 def screen_duel():
@@ -557,5 +673,13 @@ if __name__ == "__main__":
     screen_flood()
     screen_mathduel()
     screen_territory()
-    screen_airhockey()
+    screen_tiltcatch()
+    screen_higherlower()
+    screen_gonogo()
+    screen_planeshooter()
+    screen_memorymatch()
+    screen_lightsout()
+    screen_match3()
+    screen_oddduel()
+    screen_colorcall()
     screen_duel()

@@ -1,7 +1,7 @@
 # 🎮 CoreS3 Arcade
 
 A pocket arcade firmware for the **M5Stack CoreS3** — a touchscreen mini-console
-with **38 games** that use the screen, the motion sensor, and the microphone.
+with **46 games** that use the screen, the motion sensor, and the microphone.
 Single-player high-score chasing and two-player pass-and-play or split-screen
 duels, all on one device.
 
@@ -33,10 +33,18 @@ Built with [PlatformIO](https://platformio.org/) (pioarduino fork) on
 | ![Quick Order](assets/screen-quickorder.png) | ![Odd One Out](assets/screen-oddone.png) |
 | **Dino Run** — jump the cacti | **Flood It** — flood the board |
 | ![Dino Run](assets/screen-dino.png) | ![Flood It](assets/screen-flood.png) |
-| **Air Hockey** — split-screen duel | **Math Duel** — split-screen duel |
-| ![Air Hockey](assets/screen-airhockey.png) | ![Math Duel](assets/screen-mathduel.png) |
-| **Territory** — split-screen duel | **Leaderboard** |
-| ![Territory](assets/screen-territory.png) | ![Leaderboard](assets/screen-leaderboard.png) |
+| **Math Duel** — split-screen duel | **Territory** — split-screen duel |
+| ![Math Duel](assets/screen-mathduel.png) | ![Territory](assets/screen-territory.png) |
+| **Sky Shooter** — tilt to fly, tap to shoot | **Tilt Catch** — tilt the basket |
+| ![Sky Shooter](assets/screen-planeshooter.png) | ![Tilt Catch](assets/screen-tiltcatch.png) |
+| **Match Three** — swipe to swap | **Higher or Lower** — call the next |
+| ![Match Three](assets/screen-match3.png) | ![Higher or Lower](assets/screen-higherlower.png) |
+| **Go / No-Go** — tap green, skip red | **Memory Match** — find the pairs |
+| ![Go / No-Go](assets/screen-gonogo.png) | ![Memory Match](assets/screen-memorymatch.png) |
+| **Lights Out** — turn them all off | **Odd Duel** — split-screen duel |
+| ![Lights Out](assets/screen-lightsout.png) | ![Odd Duel](assets/screen-oddduel.png) |
+| **Color Call** — split-screen duel | **Leaderboard** |
+| ![Color Call](assets/screen-colorcall.png) | ![Leaderboard](assets/screen-leaderboard.png) |
 | **Settings** | |
 | ![Settings](assets/screen-settings.png) | |
 
@@ -65,19 +73,21 @@ single only** (waiting out a long run is no fun in pass-and-play).
 **Both modes** *(short, timed)*
 
 - **Tap & timing** — Speed Tap · Memory · Math Blitz · Reaction · Swipe Rush ·
-  Stroop · Stop the Bar · Rhythm Tap · Quick Order · Odd One Out
-- **Motion (IMU)** — Tilt · Shake · Spin · Pong · Steady Hand
+  Stroop · Stop the Bar · Rhythm Tap · Quick Order · Odd One Out · Higher or Lower ·
+  Go / No-Go
+- **Motion (IMU)** — Tilt · Shake · Spin · Pong · Steady Hand · Tilt Catch
 - **Microphone** — Blow Plane · Shout · Balloon · Long Breath
 
 **Single only** *(long / endless, leaderboard kept)* — Snake · Dodge · Flappy ·
-Maze · Stack · Breakout · Tilt Climber · Dino Run · 2048 · Tetris · Flood It ·
-plus Shake Dice *(a toy — no leaderboard)*
+Maze · Stack · Breakout · Tilt Climber · Dino Run · Sky Shooter · 2048 · Tetris ·
+Flood It · Lights Out · Match Three · Memory Match · plus Shake Dice
+*(a toy — no leaderboard)*
 
 **Multiplayer only** *(split-screen duels)* — Tap War · Reaction Duel ·
-Catch Duel · Bomb Pass · Math Duel · Territory · Air Hockey
+Catch Duel · Bomb Pass · Math Duel · Territory · Odd Duel · Color Call
 
-> 31 games in Single mode, 26 in Multi: 19 play in both modes; 11 endless/puzzle
-> games (plus the Shake Dice toy) are single-only; the 7 duels are
+> 38 games in Single mode, 30 in Multi: 22 play in both modes; 15 endless/puzzle
+> games (plus the Shake Dice toy) are single-only; the 8 duels are
 > multiplayer-only.
 
 ## Hardware
