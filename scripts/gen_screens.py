@@ -416,6 +416,117 @@ def screen_climber():
     r.save("screen-climber")
 
 
+def screen_steady():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.6, 6, ACCENT)
+    r.text("STEADY  743", 10, 21, TEXT, 2, "l")
+    r.text("keep the bubble centred", W / 2, 42, TEXT_DIM, 1)
+    CX, CY, TR = W // 2, 132, 46
+    r.d.ellipse([Sc(CX - TR), Sc(CY - TR), Sc(CX + TR), Sc(CY + TR)], outline=GOOD, width=Sc(2))
+    r.circle(CX + 9, CY - 6, 8, GOOD)
+    r.save("screen-steady")
+
+
+def screen_quickorder():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.7, 6, ACCENT)
+    r.text("SCORE  3", 10, 21, TEXT, 2, "l")
+    COLS, CW, CH, GAP = 3, 86, 52, 10
+    GX = (W - (COLS * CW + (COLS - 1) * GAP)) // 2
+    GY = 48
+    nums = [0, 7, 0, 5, 4, 9, 0, 8, 6]                  # 0 = already tapped; 4 = next
+    for i, n in enumerate(nums):
+        if n == 0:
+            continue
+        x = GX + (i % 3) * (CW + GAP); y = GY + (i // 3) * (CH + GAP)
+        r.rrect(x, y, CW, CH, 10, fill=CARD)
+        r.text(str(n), x + CW // 2, y + CH // 2, ACCENT if n == 4 else TEXT, 3)
+    r.save("screen-quickorder")
+
+
+def screen_oddone():
+    r = R()
+    r.rect(0, 0, W, 6, CARD); r.rect(0, 0, W * 0.65, 6, ACCENT)
+    r.text("FOUND  4", 10, 21, TEXT, 2, "l")
+    TOP, PAD, cols = 40, 10, 4
+    base, odd = (90, 140, 200), (90, 180, 200)
+    tw, th = (W - 2 * PAD) // cols, (H - TOP - PAD) // cols
+    for i in range(cols * cols):
+        x, y = PAD + (i % cols) * tw, TOP + (i // cols) * th
+        r.rrect(x + 2, y + 2, tw - 4, th - 4, 6, fill=odd if i == 6 else base)
+    r.save("screen-oddone")
+
+
+def screen_dino():
+    r = R()
+    GND = 200
+    r.text("SCORE  12", 10, 13, TEXT, 2, "l")
+    r.rect(0, GND, W, 2, CARD_HI)
+    for x, h in [(200, 28), (300, 20)]:
+        r.rrect(x, GND - h, 16, h, 3, fill=GOOD)
+    r.rrect(46, GND - 26, 22, 26, 5, fill=ACCENT)
+    r.circle(46 + 16, GND - 26 + 7, 2, BG)
+    r.save("screen-dino")
+
+
+def screen_flood():
+    r = R()
+    N, CELL = 8, 20
+    BX, BY = (W - N * CELL) // 2, 34
+    PAL = [(240, 90, 90), (90, 220, 120), (80, 150, 255), (240, 210, 70), (170, 110, 235)]
+    r.text("BOARDS  3", 10, 17, TEXT, 2, "l")
+    r.text("MOVES 14", W - 10, 17, ACCENT, 2, "r")
+    for i in range(N):
+        for j in range(N):
+            v = 2 if (i < 3 and j < 3) else (i * 3 + j * 5 + i // 2) % 5
+            r.rect(BX + j * CELL, BY + i * CELL, CELL - 1, CELL - 1, PAL[v])
+    PW, PH, PGAP, PY = 52, 30, 6, 206
+    PX0 = (W - (5 * PW + 4 * PGAP)) // 2
+    for i in range(5):
+        r.rrect(PX0 + i * (PW + PGAP), PY, PW, PH, 6, fill=PAL[i])
+    r.save("screen-flood")
+
+
+def _split(r):
+    MID, BG1, BG2 = W // 2, (18, 26, 34), (34, 26, 18)
+    r.rect(0, 0, MID, H, BG1); r.rect(MID, 0, W - MID, H, BG2)
+    r.rect(MID - 1, 0, 2, H, CARD)
+    return MID
+
+
+def screen_mathduel():
+    r = R()
+    MID = _split(r)
+    r.text_rot("3", 13, 40, ACCENT, 2, 90); r.text_rot("2", W - 13, 40, ACCENT2, 2, -90)
+    r.text_rot("7+5=12", MID // 2, H // 2, TEXT, 3, 90)
+    r.text_rot("7+5=12", MID + MID // 2, H // 2, TEXT, 3, -90)
+    r.save("screen-mathduel")
+
+
+def screen_territory():
+    r = R()
+    MID = _split(r)
+    COLS, ROWS, CW, CH, GAP, GY = 3, 4, 40, 42, 6, 30
+    gw = COLS * CW + (COLS - 1) * GAP
+    gx1, gx2 = (MID - gw) // 2, MID + (MID - gw) // 2
+    c1, c2 = {0, 1, 2, 3, 4, 6}, {0, 1, 3, 5}
+    for i in range(COLS * ROWS):
+        x, y = gx1 + (i % COLS) * (CW + GAP), GY + (i // COLS) * (CH + GAP)
+        r.rrect(x, y, CW, CH, 8, fill=ACCENT if i in c1 else CARD)
+        r.rrect(gx2 + (i % COLS) * (CW + GAP), y, CW, CH, 8, fill=ACCENT2 if i in c2 else CARD)
+    r.save("screen-territory")
+
+
+def screen_airhockey():
+    r = R()
+    MID = _split(r)
+    r.rect(0, H // 2 - 34, 4, 68, ACCENT); r.rect(W - 4, H // 2 - 34, 4, 68, ACCENT2)
+    r.text_rot("4", 19, 40, ACCENT, 2, 90); r.text_rot("3", W - 19, 40, ACCENT2, 2, -90)
+    r.circle(46, 150, 19, ACCENT); r.circle(W - 70, 110, 19, ACCENT2)
+    r.circle(190, 128, 7, TEXT)
+    r.save("screen-airhockey")
+
+
 def screen_duel():
     r = R()
     divX = 190
@@ -439,4 +550,12 @@ if __name__ == "__main__":
     screen_stroop()
     screen_rhythm()
     screen_stopbar()
+    screen_steady()
+    screen_quickorder()
+    screen_oddone()
+    screen_dino()
+    screen_flood()
+    screen_mathduel()
+    screen_territory()
+    screen_airhockey()
     screen_duel()

@@ -1,7 +1,7 @@
 # 🎮 CoreS3 Arcade
 
 A pocket arcade firmware for the **M5Stack CoreS3** — a touchscreen mini-console
-with **30 games** that use the screen, the motion sensor, and the microphone.
+with **38 games** that use the screen, the motion sensor, and the microphone.
 Single-player high-score chasing and two-player pass-and-play or split-screen
 duels, all on one device.
 
@@ -27,8 +27,16 @@ Built with [PlatformIO](https://platformio.org/) (pioarduino fork) on
 | ![Breakout](assets/screen-breakout.png) | ![Tilt Climber](assets/screen-climber.png) |
 | **Stroop** — tap the INK colour | **Rhythm Tap** — tap to the beat |
 | ![Stroop](assets/screen-stroop.png) | ![Rhythm Tap](assets/screen-rhythm.png) |
-| **Stop the Bar** — stop in the green | **Leaderboard** |
-| ![Stop the Bar](assets/screen-stopbar.png) | ![Leaderboard](assets/screen-leaderboard.png) |
+| **Stop the Bar** — stop in the green | **Steady Hand** — hold it still |
+| ![Stop the Bar](assets/screen-stopbar.png) | ![Steady Hand](assets/screen-steady.png) |
+| **Quick Order** — tap 1→9 fast | **Odd One Out** — spot the shade |
+| ![Quick Order](assets/screen-quickorder.png) | ![Odd One Out](assets/screen-oddone.png) |
+| **Dino Run** — jump the cacti | **Flood It** — flood the board |
+| ![Dino Run](assets/screen-dino.png) | ![Flood It](assets/screen-flood.png) |
+| **Air Hockey** — split-screen duel | **Math Duel** — split-screen duel |
+| ![Air Hockey](assets/screen-airhockey.png) | ![Math Duel](assets/screen-mathduel.png) |
+| **Territory** — split-screen duel | **Leaderboard** |
+| ![Territory](assets/screen-territory.png) | ![Leaderboard](assets/screen-leaderboard.png) |
 | **Settings** | |
 | ![Settings](assets/screen-settings.png) | |
 
@@ -57,19 +65,20 @@ single only** (waiting out a long run is no fun in pass-and-play).
 **Both modes** *(short, timed)*
 
 - **Tap & timing** — Speed Tap · Memory · Math Blitz · Reaction · Swipe Rush ·
-  Stroop · Stop the Bar · Rhythm Tap
-- **Motion (IMU)** — Tilt · Shake · Spin · Pong
+  Stroop · Stop the Bar · Rhythm Tap · Quick Order · Odd One Out
+- **Motion (IMU)** — Tilt · Shake · Spin · Pong · Steady Hand
 - **Microphone** — Blow Plane · Shout · Balloon · Long Breath
 
 **Single only** *(long / endless, leaderboard kept)* — Snake · Dodge · Flappy ·
-Maze · Stack · Breakout · Tilt Climber · 2048 · Tetris · plus Shake Dice
-*(a toy — no leaderboard)*
+Maze · Stack · Breakout · Tilt Climber · Dino Run · 2048 · Tetris · Flood It ·
+plus Shake Dice *(a toy — no leaderboard)*
 
 **Multiplayer only** *(split-screen duels)* — Tap War · Reaction Duel ·
-Catch Duel · Bomb Pass
+Catch Duel · Bomb Pass · Math Duel · Territory · Air Hockey
 
-> 26 games in Single mode, 20 in Multi: 16 play in both modes; 9 endless games
-> (plus the Shake Dice toy) are single-only; the 4 duels are multiplayer-only.
+> 31 games in Single mode, 26 in Multi: 19 play in both modes; 11 endless/puzzle
+> games (plus the Shake Dice toy) are single-only; the 7 duels are
+> multiplayer-only.
 
 ## Hardware
 
