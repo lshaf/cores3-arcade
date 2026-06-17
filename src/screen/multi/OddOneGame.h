@@ -60,12 +60,12 @@ private:
   static constexpr int TOP = 40, PAD = 10;
 
   void newPuzzle(int score, int& cols, int& rows, int& odd, uint16_t& base, uint16_t& oddc) {
-    cols = 2 + score / 3; if (cols > 6) cols = 6;
+    cols = 2 + score / 3; if (cols > 7) cols = 7;          // keep growing the grid as it ramps
     rows = cols;
     odd = esp_random() % (cols * rows);
     int r = 70 + esp_random() % 120, g = 70 + esp_random() % 120, b = 70 + esp_random() % 120;
     base = rgb565(r, g, b);
-    int delta = 70 - score * 4; if (delta < 14) delta = 14;
+    int delta = 72 - score * 3; if (delta < 36) delta = 36;   // ...but never let the shade vanish
     int rr = r, gg = g, bb = b;
     switch (esp_random() % 3) {
       case 0:  rr = (r + delta > 240) ? r - delta : r + delta; break;
