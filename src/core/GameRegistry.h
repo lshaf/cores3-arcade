@@ -1,6 +1,7 @@
 #pragma once
 #include <cstring>
 #include "core/Game.h"
+// --- both modes (short, timed): a multi class + a thin single subclass --------
 #include "screen/multi/SpeedTapGame.h"
 #include "screen/single/SpeedTapGame.h"
 #include "screen/multi/MemoryGame.h"
@@ -17,6 +18,10 @@
 #include "screen/single/StopBarGame.h"
 #include "screen/multi/RhythmGame.h"
 #include "screen/single/RhythmGame.h"
+#include "screen/multi/QuickOrderGame.h"
+#include "screen/single/QuickOrderGame.h"
+#include "screen/multi/OddOneGame.h"
+#include "screen/single/OddOneGame.h"
 #include "screen/multi/PongGame.h"
 #include "screen/single/PongGame.h"
 #include "screen/multi/TiltGame.h"
@@ -25,6 +30,8 @@
 #include "screen/single/ShakeGame.h"
 #include "screen/multi/SpinGame.h"
 #include "screen/single/SpinGame.h"
+#include "screen/multi/SteadyGame.h"
+#include "screen/single/SteadyGame.h"
 #include "screen/multi/BlowPlaneGame.h"
 #include "screen/single/BlowPlaneGame.h"
 #include "screen/multi/ShoutGame.h"
@@ -33,7 +40,7 @@
 #include "screen/single/BalloonGame.h"
 #include "screen/multi/LongBreathGame.h"
 #include "screen/single/LongBreathGame.h"
-// --- single-only (long / endless sessions; no pass-and-play) ---------------
+// --- single-only (long / endless sessions; no pass-and-play) ------------------
 #include "screen/multi/SnakeGame.h"
 #include "screen/single/SnakeGame.h"
 #include "screen/multi/DodgeGame.h"
@@ -48,13 +55,18 @@
 #include "screen/single/Game2048.h"
 #include "screen/single/BreakoutGame.h"
 #include "screen/single/ClimberGame.h"
+#include "screen/single/DinoRunGame.h"
 #include "screen/single/TetrisGame.h"
+#include "screen/single/FloodGame.h"
 #include "screen/single/DiceGame.h"             // single-only toy (no leaderboard)
-// --- multiplayer-only (split screen) ---------------------------------------
+// --- multiplayer-only (split screen) -----------------------------------------
 #include "screen/multi/TapWarGame.h"
 #include "screen/multi/ReactionDuelGame.h"
 #include "screen/multi/CatchDuelGame.h"
 #include "screen/multi/BombPassGame.h"
+#include "screen/multi/MathDuelGame.h"
+#include "screen/multi/TerritoryGame.h"
+#include "screen/multi/AirHockeyGame.h"
 
 // The catalogue of games, resolved per mode. Rule of thumb:
 //   - split-screen duels  -> multiplayer only
@@ -72,55 +84,68 @@ inline Game** forMode(Mode m, int& count) {
     static StroopGameSingle     stroop;
     static StopBarGameSingle    stopbar;
     static RhythmGameSingle     rhythm;
+    static QuickOrderGameSingle quickOrder;
+    static OddOneGameSingle     oddOne;
     static PongGameSingle       pong;
     static TiltGameSingle       tilt;
     static ShakeGameSingle      shake;
     static SpinGameSingle       spin;
-    static SnakeGameSingle      snake;        // single-only below: endless / long
+    static SteadyGameSingle     steady;
+    static SnakeGameSingle      snake;
     static DodgeGameSingle      dodge;
     static FlappyGameSingle     flappy;
     static MazeGameSingle       maze;
     static StackGameSingle      stack;
     static BreakoutGame         breakout;
     static ClimberGame          climber;
+    static DinoRunGame          dino;
     static Game2048Single       g2048;
     static TetrisGame           tetris;
+    static FloodGame            flood;
     static BlowPlaneGameSingle  blow;
     static ShoutGameSingle      shout;
     static BalloonGameSingle    balloon;
     static LongBreathGameSingle longBreath;
-    static DiceGame             dice;         // toy (no leaderboard)
-    static Game* arr[] = { &speedTap, &memory, &math, &reaction, &swipe, &stroop, &stopbar, &rhythm,
-                           &pong, &tilt, &shake, &spin,
-                           &snake, &dodge, &flappy, &maze, &stack, &breakout, &climber, &g2048, &tetris,
-                           &blow, &shout, &balloon, &longBreath, &dice };
+    static DiceGame             dice;
+    static Game* arr[] = {
+        &speedTap, &memory, &math, &reaction, &swipe, &stroop, &stopbar, &rhythm, &quickOrder, &oddOne,
+        &pong, &tilt, &shake, &spin, &steady,
+        &snake, &dodge, &flappy, &maze, &stack, &breakout, &climber, &dino, &g2048, &tetris, &flood,
+        &blow, &shout, &balloon, &longBreath, &dice };
     count = (int)(sizeof(arr) / sizeof(arr[0]));
     return arr;
   } else {
-    static SpeedTapGame speedTap;
-    static MemoryGame   memory;
-    static MathGame     math;
-    static ReactionGame reaction;
-    static SwipeGame    swipe;
-    static StroopGame   stroop;
-    static StopBarGame  stopbar;
-    static RhythmGame   rhythm;
-    static PongGame     pong;
-    static TiltGame     tilt;
-    static ShakeGame    shake;
-    static SpinGame     spin;
-    static BlowPlaneGame   blow;
-    static ShoutGame       shout;
-    static BalloonGame     balloon;
-    static LongBreathGame  longBreath;
+    static SpeedTapGame   speedTap;
+    static MemoryGame     memory;
+    static MathGame       math;
+    static ReactionGame   reaction;
+    static SwipeGame      swipe;
+    static StroopGame     stroop;
+    static StopBarGame    stopbar;
+    static RhythmGame     rhythm;
+    static QuickOrderGame quickOrder;
+    static OddOneGame     oddOne;
+    static PongGame       pong;
+    static TiltGame       tilt;
+    static ShakeGame      shake;
+    static SpinGame       spin;
+    static SteadyGame     steady;
+    static BlowPlaneGame  blow;
+    static ShoutGame      shout;
+    static BalloonGame    balloon;
+    static LongBreathGame longBreath;
     static TapWarGame       tapWar;     // split-screen, multiplayer only
     static ReactionDuelGame reactDuel;
     static CatchDuelGame    catchDuel;
     static BombPassGame     bomb;
-    static Game* arr[] = { &speedTap, &memory, &math, &reaction, &swipe, &stroop, &stopbar, &rhythm,
-                           &pong, &tilt, &shake, &spin,
-                           &blow, &shout, &balloon, &longBreath,
-                           &tapWar, &reactDuel, &catchDuel, &bomb };
+    static MathDuelGame     mathDuel;
+    static TerritoryGame    territory;
+    static AirHockeyGame    airHockey;
+    static Game* arr[] = {
+        &speedTap, &memory, &math, &reaction, &swipe, &stroop, &stopbar, &rhythm, &quickOrder, &oddOne,
+        &pong, &tilt, &shake, &spin, &steady,
+        &blow, &shout, &balloon, &longBreath,
+        &tapWar, &reactDuel, &catchDuel, &bomb, &mathDuel, &territory, &airHockey };
     count = (int)(sizeof(arr) / sizeof(arr[0]));
     return arr;
   }
