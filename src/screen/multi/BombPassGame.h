@@ -104,7 +104,9 @@ private:
     char b[20];
     snprintf(b, sizeof(b), "PLAYER %d WINS", w);
     Ui::textRot(b, (w == 1) ? SCREEN_W / 4 : SCREEN_W * 3 / 4, SCREEN_H / 2, COL_BG, 2, (w == 1) ? ANG_LEFT : ANG_RIGHT);
+    ledWinner(w);
     Sound::ok();
     waitTap();
+    Led::off();
   }
 };

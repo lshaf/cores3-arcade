@@ -98,6 +98,8 @@ private:
     M5.Display.fillScreen(col);
     char b[24]; snprintf(b, sizeof(b), "P%d WINS  %d-%d", w, s1, s2);
     Ui::textRot(b, w == 1 ? SCREEN_W / 4 : SCREEN_W * 3 / 4, SCREEN_H / 2, COL_BG, 2, w == 1 ? ANG_LEFT : ANG_RIGHT);
+    ledWinner(w);
     Sound::ok(); waitTap();
+    Led::off();
   }
 };

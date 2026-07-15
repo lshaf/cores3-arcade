@@ -1,6 +1,7 @@
 #pragma once
 #include <M5Unified.h>
 #include "helper/Theme.h"
+#include "helper/Led.h"
 #include "core/ScoreBoard.h"
 
 // Base class for a game.
@@ -29,6 +30,10 @@ public:
 
 protected:
   bool _single = false;   // the "single attribute" — set true by the single-player subclass
+  bool _newBest = false;  // did the last solo round beat the session best? (drives the LED bar)
+
+  // Report player 1's outcome on the LED bar. w: 1 = P1 won, 2 = P2 won, 0 = tie.
+  void ledWinner(int w) { if (w == 1) Led::win(); else if (w == 2) Led::lose(); else Led::tie(); }
 
   // One player's round (a blocking sub-loop). Implemented by the concrete game.
   virtual int playRound(uint16_t accent) = 0;
@@ -36,7 +41,8 @@ protected:
   void runSingle() {
     countdown(COL_ACCENT, "GET READY");
     int s = playRound(COL_ACCENT);
-    if (s > best) best = s;
+    _newBest = (s > best);
+    if (_newBest) best = s;
     ScoreBoard::record(Mode::Single, title(), s);
     resultSingle(s);
   }
@@ -155,7 +161,9 @@ protected:
     snprintf(bb, sizeof(bb), "BEST  %d", best);
     Ui::textCentered(M5.Display, bb, SCREEN_W / 2, 192, COL_GOOD, COL_BG, 2);
     Ui::textCentered(M5.Display, "tap to continue", SCREEN_W / 2, 224, COL_TEXT_DIM, COL_BG, 1);
+    if (_newBest) Led::win(); else Led::lose();     // solo: a new best is the win
     waitTap();
+    Led::off();
   }
 
   void resultVersus(int s1, int s2) {
@@ -180,6 +188,10 @@ protected:
     else              { msg = "IT'S A TIE";    mc = COL_TEXT;    }
     Ui::textCentered(M5.Display, msg, SCREEN_W / 2, 190, mc, COL_BG, 2);
     Ui::textCentered(M5.Display, "tap to continue", SCREEN_W / 2, 224, COL_TEXT_DIM, COL_BG, 1);
+    if      (s1 > s2) Led::win();                  // the bar always reports player 1
+    else if (s2 > s1) Led::lose();
+    else              Led::tie();
     waitTap();
+    Led::off();
   }
 };
