@@ -23,12 +23,12 @@ public:
   Nav update() override {
     M5.update();
     if (millis() - _lastBat > 4000) { Ui::statusBar(M5.Display); _lastBat = millis(); }
-    if (_ledOn && millis() - _lastLed > 30) { Led::rainbow(_phase); _phase += 800; _lastLed = millis(); }
+    if (Led::ENABLED && _ledOn && millis() - _lastLed > 30) { Led::rainbow(_phase); _phase += 800; _lastLed = millis(); }
 
     auto t = M5.Touch.getDetail();
     if (t.wasPressed()) {
       if (inBack(t.x, t.y)) { Sound::tap(); stopLed(); return Nav::toMenu(); }
-      if (inLedBtn(t.x, t.y)) {                 // rainbow runs until you stop it
+      if (Led::ENABLED && inLedBtn(t.x, t.y)) {  // rainbow runs until you stop it
         _ledOn = !_ledOn;
         Sound::tap();
         if (!_ledOn) Led::off();
@@ -128,7 +128,8 @@ private:
     _lastV[1] = valueOf(1);
     drawRow(0);
     drawRow(1);
-    drawLedButton();
+    if (Led::ENABLED) drawLedButton();          // no RGB base -> no test button
+    else Ui::textCentered(M5.Display, "tap or drag to adjust", SCREEN_W / 2, 224, COL_TEXT_DIM, COL_BG, 1);
   }
 
   // Render a row (label + value + slider) flicker-free via an off-screen canvas.
