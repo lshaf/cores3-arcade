@@ -1,5 +1,6 @@
 #include <M5Unified.h>
 #include "helper/Theme.h"
+#include "helper/Led.h"
 #include "core/Screen.h"
 #include "core/Game.h"
 #include "core/GameRegistry.h"
@@ -32,6 +33,7 @@ void setup() {
   Settings::begin();                  // NVS-backed volume / brightness
   M5.Display.setBrightness(Settings::brightness());
   M5.Speaker.setVolume(Settings::volume());
+  Led::begin();                       // M5GO3 Bottom RGB bar on GPIO 5
   ScoreBoard::begin();                // mount LittleFS, seed demo scores on first boot
   show(&menuScreen);
 }

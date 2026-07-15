@@ -2,6 +2,7 @@
 #include <M5Unified.h>
 #include "helper/Theme.h"
 #include "helper/Sound.h"
+#include "helper/Led.h"
 #include "core/Screen.h"
 #include "core/Settings.h"
 
@@ -14,6 +15,7 @@ public:
   void onEnter() override {
     ensureRowCanvas();
     _drag = -1;
+    _ledOn = false;
     draw();
     _lastBat = millis();
   }
@@ -21,10 +23,18 @@ public:
   Nav update() override {
     M5.update();
     if (millis() - _lastBat > 4000) { Ui::statusBar(M5.Display); _lastBat = millis(); }
+    if (_ledOn && millis() - _lastLed > 30) { Led::rainbow(_phase); _phase += 800; _lastLed = millis(); }
 
     auto t = M5.Touch.getDetail();
     if (t.wasPressed()) {
-      if (inBack(t.x, t.y)) { Sound::tap(); return Nav::toMenu(); }
+      if (inBack(t.x, t.y)) { Sound::tap(); stopLed(); return Nav::toMenu(); }
+      if (inLedBtn(t.x, t.y)) {                 // rainbow runs until you stop it
+        _ledOn = !_ledOn;
+        Sound::tap();
+        if (!_ledOn) Led::off();
+        drawLedButton();
+        return Nav::none();
+      }
       int r = rowAt(t.y);
       if (r >= 0) { _drag = r; _beepDecile = -1; applyFromX(r, t.x); }
     }
@@ -44,11 +54,27 @@ private:
   static constexpr int VOL_LY = 80,  VOL_TY = 110;
   static constexpr int BRI_LY = 154, BRI_TY = 184;
   static constexpr int ROW_H  = 72;                      // canvas band height per row
+  static constexpr int BTN_W = 150, BTN_H = 28, BTN_Y = 206;
+  static constexpr int BTN_X = (SCREEN_W - BTN_W) / 2;
 
   M5Canvas _row{&M5.Display};
   bool     _rowReady = false;
   int      _drag = -1, _beepDecile = -1, _lastV[2] = { -1, -1 };
   uint32_t _lastBat = 0;
+  bool     _ledOn = false;
+  uint16_t _phase = 0;
+  uint32_t _lastLed = 0;
+
+  bool inLedBtn(int x, int y) const { return x >= BTN_X && x < BTN_X + BTN_W && y >= BTN_Y && y < BTN_Y + BTN_H; }
+  void stopLed() { if (_ledOn) { _ledOn = false; Led::off(); } }
+
+  void drawLedButton() {
+    uint16_t fill = _ledOn ? COL_ACCENT : COL_CARD;
+    uint16_t fg   = _ledOn ? COL_BG : COL_TEXT;
+    M5.Display.fillRoundRect(BTN_X, BTN_Y, BTN_W, BTN_H, 8, fill);
+    Ui::textCentered(M5.Display, _ledOn ? "STOP LED" : "TEST LED",
+                     BTN_X + BTN_W / 2, BTN_Y + BTN_H / 2, fg, fill, 2);
+  }
 
   void ensureRowCanvas() {
     if (_rowReady) return;
@@ -102,7 +128,7 @@ private:
     _lastV[1] = valueOf(1);
     drawRow(0);
     drawRow(1);
-    Ui::textCentered(M5.Display, "tap or drag to adjust", SCREEN_W / 2, 224, COL_TEXT_DIM, COL_BG, 1);
+    drawLedButton();
   }
 
   // Render a row (label + value + slider) flicker-free via an off-screen canvas.
